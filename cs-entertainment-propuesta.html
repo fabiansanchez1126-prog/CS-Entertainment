@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Entertainment — Propuesta Estratégica 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #07070C;
+    --surface: #0F0F18;
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --cyan: #00D4FF;
+    --white: #F0EEE8;
+    --muted: #6B6B7A;
+    --card-bg: #13131F;
+    --border: rgba(201,168,76,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ───── CANVAS ───── */
+  #hero-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ───── HERO ───── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center;
+    padding: 60px 24px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); border-radius: 100px;
+    padding: 6px 18px; font-size: 0.72rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 28px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: pulse 2s ease infinite; }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(2.6rem, 7vw, 5.6rem);
+    line-height: 1.0; letter-spacing: -0.02em;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero h1 span { color: var(--gold); display: block; }
+  .hero-sub {
+    font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--muted);
+    max-width: 580px; margin: 20px auto 0;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-stats {
+    display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+    margin-top: 52px; position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-family: 'Syne', sans-serif; font-size: 2.6rem; font-weight: 800;
+    color: var(--gold-light); line-height: 1;
+  }
+  .hero-stat .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+  .scroll-cue {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; z-index: 1; animation: fadeUp 1s 0.8s ease both;
+  }
+  .scroll-arrow { width: 24px; height: 24px; border-right: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); transform: rotate(45deg); animation: bounce 1.8s ease infinite; }
+
+  /* ───── SECTIONS ───── */
+  section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 16px;
+  }
+  .section-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--cyan); }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.9rem, 4vw, 3rem);
+    font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-title em { font-style: normal; color: var(--gold); }
+  .section-desc { color: var(--muted); max-width: 560px; font-size: 1.05rem; margin-bottom: 52px; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ───── DIAGNÓSTICO ───── */
+  .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .diag-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .diag-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .diag-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .diag-icon { font-size: 2rem; margin-bottom: 16px; }
+  .diag-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--white); }
+  .diag-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+  .diag-card .tag {
+    display: inline-block; margin-top: 14px; padding: 4px 12px;
+    border-radius: 100px; font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .tag-gold { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .tag-cyan { background: rgba(0,212,255,0.1); color: var(--cyan); }
+
+  /* ───── SMART GOALS ───── */
+  .smart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:640px){ .smart-grid { grid-template-columns: 1fr; } }
+  .smart-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .smart-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .smart-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--gold-light); }
+  .smart-desc { font-size: 0.88rem; color: var(--muted); }
+  .smart-bar-track { height: 4px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .smart-bar { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--cyan)); width: 0; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+
+  /* ───── FUNNEL ───── */
+  .funnel-wrap { display: flex; flex-direction: column; gap: 0; max-width: 700px; margin: 0 auto; }
+  .funnel-stage {
+    position: relative; display: flex; align-items: flex-start; gap: 20px;
+    padding: 28px 28px 28px 0;
+  }
+  .funnel-stage::before {
+    content: ''; position: absolute; left: 19px; top: 60px;
+    width: 2px; height: calc(100% - 20px);
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+  .funnel-stage:last-child::before { display: none; }
+  .funnel-dot {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.8rem; border: 2px solid;
+  }
+  .dot-top { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+  .dot-mid { background: rgba(0,212,255,0.08); border-color: var(--cyan); color: var(--cyan); }
+  .dot-bot { background: rgba(100,220,100,0.08); border-color: #64DC64; color: #64DC64; }
+  .funnel-content h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+  .funnel-content p { font-size: 0.88rem; color: var(--muted); }
+  .funnel-formats {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+  }
+  .fmt-chip {
+    padding: 4px 10px; border-radius: 6px; font-size: 0.72rem;
+    background: rgba(255,255,255,0.05); color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+
+  /* ───── CANALES ───── */
+  .channels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:640px){ .channels-grid { grid-template-columns: 1fr; } }
+  .channel-card {
+    border-radius: 16px; padding: 32px;
+    display: flex; flex-direction: column; gap: 16px;
+    position: relative; overflow: hidden;
+  }
+  .channel-google { background: linear-gradient(135deg, #13131F, #1A1A2E); border: 1px solid rgba(66,133,244,0.25); }
+  .channel-meta { background: linear-gradient(135deg, #13131F, #1A1525); border: 1px solid rgba(24,119,242,0.25); }
+  .channel-logo { font-size: 2.2rem; }
+  .channel-card h3 { font-size: 1.1rem; font-weight: 700; }
+  .channel-card p { font-size: 0.88rem; color: var(--muted); }
+  .channel-kpi { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+  .kpi-pill {
+    padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+    background: rgba(255,255,255,0.05); color: var(--white);
+  }
+  .kpi-pill span { color: var(--cyan); }
+
+  /* ───── INVERSIÓN ───── */
+  .inversion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .inv-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; text-align: center; transition: border-color 0.3s;
+  }
+  .inv-card:hover { border-color: var(--gold); }
+  .inv-card.featured {
+    border-color: var(--gold); background: linear-gradient(135deg, #1A180C, #13131F);
+  }
+  .inv-icon { font-size: 2.2rem; margin-bottom: 16px; }
+  .inv-card h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
+  .inv-price { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--gold-light); margin-bottom: 8px; }
+  .inv-period { font-size: 0.8rem; color: var(--muted); }
+  .inv-list { list-style: none; margin-top: 20px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+  .inv-list li { font-size: 0.85rem; color: var(--muted); padding-left: 18px; position: relative; }
+  .inv-list li::before { content: '→'; position: absolute; left: 0; color: var(--gold); }
+
+  /* ───── KPIS ───── */
+  .kpis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .kpi-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; text-align: center;
+  }
+  .kpi-card .kpi-icon { font-size: 2rem; margin-bottom: 12px; }
+  .kpi-card .kpi-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .kpi-card .kpi-value { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--gold-light); margin: 8px 0 4px; }
+  .kpi-card .kpi-desc { font-size: 0.8rem; color: var(--muted); }
+
+  /* ───── REPORTES ───── */
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:640px){ .report-grid { grid-template-columns: 1fr; } }
+  .report-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+  }
+  .report-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+  .report-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+  /* ───── CTA FINAL ───── */
+  .cta-section {
+    text-align: center; padding: 100px 24px;
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+    position: relative;
+  }
+  .cta-section h2 { font-family: 'Syne', sans-serif; font-size: clamp(2rem,4vw,3rem); font-weight: 800; margin-bottom: 16px; }
+  .cta-section p { color: var(--muted); max-width: 500px; margin: 0 auto 36px; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--gold), #A87C28);
+    color: var(--black); font-weight: 700; font-size: 1rem;
+    padding: 16px 36px; border-radius: 100px; text-decoration: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 0 0 0 rgba(201,168,76,0.4);
+  }
+  .cta-btn:hover { transform: scale(1.04); box-shadow: 0 0 32px rgba(201,168,76,0.35); }
+
+  /* ───── DIVIDER ───── */
+  .divider { border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 0 24px; }
+
+  /* ───── FOOTER ───── */
+  footer { text-align: center; padding: 40px 24px; color: var(--muted); font-size: 0.8rem; }
+  footer span { color: var(--gold); }
+
+  /* ───── ANIMATIONS ───── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+  @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.5; transform:scale(0.7); } }
+  @keyframes bounce { 0%,100%{ transform:rotate(45deg) translateY(0); } 50%{ transform:rotate(45deg) translateY(6px); } }
+
+  @media(max-width:768px){
+    .hero-stats { gap: 24px; }
+    .smart-grid, .channels-grid, .report-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Propuesta Estratégica · Bogotá 2026
+  </div>
+
+  <h1>
+    CS Entertainment
+    <span>Crece en Digital.</span>
+  </h1>
+  <p class="hero-sub">De una reputación de 10 años en escenario a una presencia digital que cierra contratos corporativos de alto valor.</p>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num">+20%</div>
+      <div class="lbl">Crecimiento B2B en 6 meses</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">4.2×</div>
+      <div class="lbl">ROAS Objetivo</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">70%</div>
+      <div class="lbl">Ocupación Rental</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">+40%</div>
+      <div class="lbl">Conversión Lead→MQL</div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Explorar propuesta</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     01 — DIAGNÓSTICO
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Diagnóstico</p>
+  <h2 class="section-title reveal reveal-delay-1">De la trayectoria<br>a la <em>autoridad digital</em></h2>
+  <p class="section-desc reveal reveal-delay-2">10 años de experiencia no se improvisaron. Ahora es momento de que el mercado corporativo los descubra antes de llamar a la competencia.</p>
+
+  <div class="diag-grid">
+    <div class="diag-card reveal reveal-delay-1">
+      <div class="diag-icon">🏆</div>
+      <h3>Base sólida de reputación</h3>
+      <p>Una década respaldando eventos de alto perfil en Bogotá genera confianza implícita. El desafío: digitalizarla para que llegue antes de la llamada comercial.</p>
+      <span class="tag tag-gold">Activo estratégico</span>
+    </div>
+    <div class="diag-card reveal reveal-delay-2">
+      <div class="diag-icon">🎯</div>
+      <h3>Demanda corporativa insatisfecha</h3>
+      <p>Hoteles, auditorios y empresas buscan soluciones de audio/video profesional en Google ahora mismo. CS Entertainment no está capturando esa intención.</p>
+      <span class="tag tag-cyan">Oportunidad inmediata</span>
+    </div>
+    <div class="diag-card reveal reveal-delay-3">
+      <div class="diag-icon">⚙️</div>
+      <h3>Automatización como filtro</h3>
+      <p>Con flujos automatizados, cada lead que llegue habrá pasado por un embudo de calificación. Menos tiempo con curiosos, más tiempo cerrando contratos.</p>
+      <span class="tag tag-gold">Eficiencia comercial</span>
+    </div>
+    <div class="diag-card reveal reveal-delay-4">
+      <div class="diag-icon">📈</div>
+      <h3>Rental con potencial de escala</h3>
+      <p>El inventario de alquiler de alta gama puede alcanzar 70% de ocupación con la audiencia correcta y el mensaje de valor preciso.</p>
+      <span class="tag tag-cyan">Escala de ingresos</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     02 — OBJETIVOS SMART
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Objetivos SMART</p>
+  <h2 class="section-title reveal reveal-delay-1">Metas con<br><em>número y fecha</em></h2>
+  <p class="section-desc reveal reveal-delay-2">Sin ambigüedad. Cada objetivo tiene una métrica medible y un plazo claro para rendir cuentas.</p>
+
+  <div class="smart-grid">
+    <div class="smart-card reveal reveal-delay-1">
+      <div class="smart-label">Objetivo de Negocio · B2B</div>
+      <div class="smart-value">+20%</div>
+      <div>Incremento en facturación de instalaciones corporativas</div>
+      <div class="smart-desc">Medido sobre la línea base actual en un período de 6 meses desde el lanzamiento de campañas.</div>
+      <div class="smart-bar-track"><div class="smart-bar" data-width="20"></div></div>
+    </div>
+    <div class="smart-card reveal reveal-delay-2">
+      <div class="smart-label">Objetivo de Negocio · Rental</div>
+      <div class="smart-value">70%</div>
+      <div>Ocupación del inventario de alquiler premium</div>
+      <div class="smart-desc">Desde la ocupación actual hacia el 70% en los primeros 6 meses de gestión activa.</div>
+      <div class="smart-bar-track"><div class="smart-bar" data-width="70"></div></div>
+    </div>
+    <div class="smart-card reveal reveal-delay-3">
+      <div class="smart-label">KPI de Marketing · Rentabilidad</div>
+      <div class="smart-value">4.2×</div>
+      <div>Retorno sobre inversión publicitaria (ROAS)</div>
+      <div class="smart-desc">Por cada peso invertido en pauta, el objetivo es retornar 4.2 pesos en valor de contratos generados.</div>
+      <div class="smart-bar-track"><div class="smart-bar" data-width="84"></div></div>
+    </div>
+    <div class="smart-card reveal reveal-delay-4">
+      <div class="smart-label">KPI de Marketing · Calidad</div>
+      <div class="smart-value">>40%</div>
+      <div>Tasa de conversión Lead-a-MQL</div>
+      <div class="smart-desc">Más de 4 de cada 10 leads que ingresan deben clasificar como Marketing Qualified Leads listos para el área comercial.</div>
+      <div class="smart-bar-track"><div class="smart-bar" data-width="40"></div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     03 — CANALES
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Estrategia de Medios</p>
+  <h2 class="section-title reveal reveal-delay-1">Los canales<br>correctos para<br><em>cada intención</em></h2>
+  <p class="section-desc reveal reveal-delay-2">No dispersamos el presupuesto. Dos canales, dos funciones complementarias, un objetivo: clientes corporativos.</p>
+
+  <div class="channels-grid">
+    <div class="channel-card channel-google reveal reveal-delay-1">
+      <div class="channel-logo">🔍</div>
+      <h3>Google Ads</h3>
+      <p>Captura de demanda activa. Aparecer exactamente cuando un gerente de hotel o arquitecto busca soluciones de audio/video en Bogotá.</p>
+      <div class="channel-kpi">
+        <span class="kpi-pill">Búsqueda <span>Search</span></span>
+        <span class="kpi-pill">Intent <span>alto</span></span>
+        <span class="kpi-pill">Fondo de funnel</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Copy: <em style="color:var(--white)">"Instalación de audio profesional Bogotá — Garantía técnica"</em></p>
+    </div>
+    <div class="channel-card channel-meta reveal reveal-delay-2">
+      <div class="channel-logo">📱</div>
+      <h3>Meta Ads</h3>
+      <p>Generación y nurturing de demanda. Alcanzar arquitectos y gerentes antes de que sientan la necesidad — y hacer que piensen en CS cuando llegue el momento.</p>
+      <div class="channel-kpi">
+        <span class="kpi-pill">Reels <span>Video</span></span>
+        <span class="kpi-pill">Remarketing</span>
+        <span class="kpi-pill">Audiencias <span>lookalike</span></span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Segmentos: <em style="color:var(--white)">Gerentes hoteleros · Arquitectos · Planners corporativos</em></p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     04 — FUNNEL
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Estrategia por Funnel</p>
+  <h2 class="section-title reveal reveal-delay-1">Acompañar al cliente<br>desde el <em>scroll</em><br>hasta la firma</h2>
+  <p class="section-desc reveal reveal-delay-2">Cada etapa del recorrido del cliente tiene un mensaje, un formato y un canal específico.</p>
+
+  <div class="funnel-wrap">
+    <div class="funnel-stage reveal reveal-delay-1">
+      <div class="funnel-dot dot-top">TOP</div>
+      <div class="funnel-content">
+        <h3>Alcance y Autoridad</h3>
+        <p>Mostrar el detrás de escena de los montajes. Quien ve el proceso confía en la expertise antes de necesitarla. El objetivo no es vender: es ser recordados como referente técnico.</p>
+        <div class="funnel-formats">
+          <span class="fmt-chip">Reels time-lapse</span>
+          <span class="fmt-chip">Carruseles técnicos</span>
+          <span class="fmt-chip">Meta Reach</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="funnel-stage reveal reveal-delay-2">
+      <div class="funnel-dot dot-mid">MID</div>
+      <div class="funnel-content">
+        <h3>Consideración y Tráfico</h3>
+        <p>Quien ya visitó el portafolio, sabe quiénes son. El remarketing los trae de vuelta con el argumento correcto en el momento de mayor intención de compra.</p>
+        <div class="funnel-formats">
+          <span class="fmt-chip">Retargeting Meta</span>
+          <span class="fmt-chip">Showcase de proyectos</span>
+          <span class="fmt-chip">Testimonios</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="funnel-stage reveal reveal-delay-3">
+      <div class="funnel-dot dot-bot">BOT</div>
+      <div class="funnel-content">
+        <h3>Conversión Directa</h3>
+        <p>El cliente ya busca en Google. El Search Ad de CS aparece primero con copy enfocado en solución inmediata, garantía técnica y respaldo de experiencia.</p>
+        <div class="funnel-formats">
+          <span class="fmt-chip">Google Search Ads</span>
+          <span class="fmt-chip">Landing de conversión</span>
+          <span class="fmt-chip">CTA directa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     05 — INVERSIÓN
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Inversión</p>
+  <h2 class="section-title reveal reveal-delay-1">Estructura clara,<br><em>sin sorpresas</em></h2>
+  <p class="section-desc reveal reveal-delay-2">Un único pago de setup y un fee mensual de gestión. La inversión en pauta va directo a Meta y Google — sin intermediarios.</p>
+
+  <div class="inversion-grid">
+    <div class="inv-card reveal reveal-delay-1">
+      <div class="inv-icon">🛠️</div>
+      <h3>Setup Inicial</h3>
+      <div class="inv-price">$2.000.000</div>
+      <div class="inv-period">COP · Pago único</div>
+      <ul class="inv-list">
+        <li>Auditoría de presencia digital actual</li>
+        <li>Instalación de Píxeles y etiquetas</li>
+        <li>Configuración completa de GA4</li>
+        <li>Dashboards de control en tiempo real</li>
+      </ul>
+    </div>
+
+    <div class="inv-card featured reveal reveal-delay-2">
+      <div class="inv-icon">⚡</div>
+      <h3>Plan Pro — Gestión Mensual</h3>
+      <div class="inv-price">$3.500.000</div>
+      <div class="inv-period">COP · mensual recurrente</div>
+      <ul class="inv-list">
+        <li>Gestión diaria de campañas activas</li>
+        <li>Automatización y flujos de calificación</li>
+        <li>Producción de contenido para anuncios</li>
+        <li>Pruebas A/B continuas de creativos</li>
+        <li>Reporte mensual de optimización</li>
+      </ul>
+    </div>
+
+    <div class="inv-card reveal reveal-delay-3">
+      <div class="inv-icon">📡</div>
+      <h3>Inversión en Pauta</h3>
+      <div class="inv-price">A definir</div>
+      <div class="inv-period">Por CS Entertainment · directo a plataformas</div>
+      <ul class="inv-list">
+        <li>Gestionada según meta de escala</li>
+        <li>Pago directo a Meta y Google</li>
+        <li>Sin comisión de agencia sobre pauta</li>
+        <li>Ajuste mensual según rendimiento</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     06 — KPIs
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">KPIs de Éxito</p>
+  <h2 class="section-title reveal reveal-delay-1">Lo que se mide,<br><em>se mejora</em></h2>
+  <p class="section-desc reveal reveal-delay-2">Cuatro indicadores clave que definen si la estrategia está funcionando — y sobre cuáles se toman decisiones cada semana.</p>
+
+  <div class="kpis-grid">
+    <div class="kpi-card reveal reveal-delay-1">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-title">CPA</div>
+      <div class="kpi-value">↓</div>
+      <div class="kpi-desc">Costo por adquisición — minimizar lo que cuesta conseguir cada cliente</div>
+    </div>
+    <div class="kpi-card reveal reveal-delay-2">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-title">ROAS</div>
+      <div class="kpi-value">4.2×</div>
+      <div class="kpi-desc">Retorno sobre inversión en pauta — objetivo mínimo de escala</div>
+    </div>
+    <div class="kpi-card reveal reveal-delay-3">
+      <div class="kpi-icon">🖱️</div>
+      <div class="kpi-title">CTR Búsqueda</div>
+      <div class="kpi-value">↑</div>
+      <div class="kpi-desc">Tasa de clics en Google Ads — indica relevancia del copy y la oferta</div>
+    </div>
+    <div class="kpi-card reveal reveal-delay-4">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-title">Lead → MQL</div>
+      <div class="kpi-value">>40%</div>
+      <div class="kpi-desc">Proporción de leads que llegan calificados al equipo comercial</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     07 — REPORTES
+════════════════════════════════════════════════════════ -->
+<section>
+  <p class="section-eyebrow reveal">Reportes y Optimización</p>
+  <h2 class="section-title reveal reveal-delay-1">Visibilidad total,<br><em>decisiones informadas</em></h2>
+  <p class="section-desc reveal reveal-delay-2">No se reporta por obligación. Se reporta porque los datos bien presentados son la diferencia entre escalar y estancarse.</p>
+
+  <div class="report-grid">
+    <div class="report-card reveal reveal-delay-1">
+      <h3>📺 Dashboard en Tiempo Real</h3>
+      <p>Acceso 24/7 a un panel de control con las métricas clave actualizadas. Sin esperar reuniones para saber cómo van las campañas.</p>
+    </div>
+    <div class="report-card reveal reveal-delay-2">
+      <h3>📅 Revisión Estratégica Mensual</h3>
+      <p>Reunión mensual para revisar resultados, identificar qué creativos están cerrando contratos y redirigir el presupuesto hacia los canales de mayor rendimiento.</p>
+    </div>
+    <div class="report-card reveal reveal-delay-3">
+      <h3>🧪 Pruebas A/B Continuas</h3>
+      <p>Cada semana se prueban variaciones de creativos, copies y audiencias. Los mensajes ganadores escalan, los perdedores se pausan. Sin apegos emocionales con los anuncios.</p>
+    </div>
+    <div class="report-card reveal reveal-delay-4">
+      <h3>🔄 Optimización Constante</h3>
+      <p>La gestión diaria incluye ajuste de pujas, revisión de métricas de calidad y actualización de exclusiones de audiencia para mantener el ROAS dentro del objetivo.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     CTA FINAL
+════════════════════════════════════════════════════════ -->
+<div class="cta-section reveal">
+  <h2>¿Arrancamos?</h2>
+  <p>El primer paso es el setup. Todo está listo para que CS Entertainment empiece a capturar el mercado corporativo que ya está buscando.</p>
+  <a href="mailto:info@csentertainment.com" class="cta-btn">
+    Iniciar con CS Entertainment →
+  </a>
+</div>
+
+<footer>
+  <p>Propuesta preparada para <span>CS Entertainment</span> · Bogotá 2026 · Estrategia de pauta y crecimiento digital</p>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════ -->
+<script>
+/* ── CANVAS SOUND WAVE PARTICLES ── */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], animId;
+
+  function resize() {
+    W = canvas.width = canvas.parentElement.offsetWidth;
+    H = canvas.height = canvas.parentElement.offsetHeight;
+  }
+
+  function mkParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.4 + 0.3,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      alpha: Math.random() * 0.5 + 0.1,
+      gold: Math.random() > 0.6,
+    };
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({ length: 90 }, mkParticle);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const time = Date.now() / 1000;
+
+    /* wave lines */
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(201,168,76,${0.04 + i * 0.015})`;
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 3) {
+        const y = H / 2 + Math.sin(x * 0.006 + time * (0.5 + i * 0.3)) * (30 + i * 18);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    /* particles */
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold
+        ? `rgba(201,168,76,${p.alpha})`
+        : `rgba(0,212,255,${p.alpha * 0.6})`;
+      ctx.fill();
+    });
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { cancelAnimationFrame(animId); init(); draw(); });
+  init(); draw();
+})();
+
+/* ── INTERSECTION OBSERVER: reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => io.observe(el));
+
+/* ── ANIMATED BARS ── */
+const barIo = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const bar = e.target.querySelector('.smart-bar');
+      if (bar) {
+        const w = bar.dataset.width;
+        setTimeout(() => { bar.style.width = w + '%'; }, 300);
+      }
+      barIo.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.smart-card').forEach(el => barIo.observe(el));
+</script>
+</body>
+</html>
